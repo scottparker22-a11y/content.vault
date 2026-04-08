@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>content.vault</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;}
+    :root{
+      --bg-base:#0d1117;
+      --bg-card:#161c26;
+      --bg-raised:#1e2736;
+      --accent:#3b82f6;
+      --accent-bright:#60a5fa;
+      --accent-dim:#1d4ed8;
+      --accent-glow:rgba(59,130,246,0.15);
+      --accent-subtle:rgba(59,130,246,0.08);
+      --text-primary:#f0f4ff;
+      --text-secondary:#8b99b5;
+      --text-muted:#4a5568;
+      --border:#1e2d45;
+      --border-bright:#2a3f5f;
+      --coral:#f97316;
+      --coral-bg:rgba(249,115,22,0.1);
+      --gold:#f59e0b;
+    }
+    html,body{min-height:100vh;background:var(--bg-base);color:var(--text-primary);font-family:'DM Sans',sans-serif;}
+    .app{padding:2rem;max-width:960px;margin:0 auto;}
+
+    .header{display:flex;align-items:center;justify-content:space-between;margin-bottom:2rem;flex-wrap:wrap;gap:12px;}
+    .logo{font-family:'Space Grotesk',sans-serif;font-size:24px;font-weight:600;letter-spacing:-0.5px;}
+    .logo .dot{color:var(--accent-bright);}
+    .logo .vault{color:var(--text-secondary);font-weight:400;}
+
+    .tabs{display:flex;gap:8px;}
+    .tab{
+      padding:10px 24px;font-size:15px;font-family:'DM Sans',sans-serif;
+      border:1px solid var(--border-bright);border-radius:12px;cursor:pointer;
+      font-weight:700;transition:all 0.15s;background:#1e2736;
+      color:#ffffff !important;-webkit-text-fill-color:#ffffff;
+    }
+    .tab.active{background:#1d4ed8;border-color:#60a5fa;}
+    .tab:hover:not(.active){background:#2a3f5f;}
+
+    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1.5rem;}
+    @media(max-width:600px){.stats{grid-template-columns:repeat(2,1fr);}}
+    .stat{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:14px 16px;}
+    .stat-label{font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:6px;}
+    .stat-num{font-size:26px;font-weight:600;font-family:'Space Grotesk',sans-serif;color:var(--text-primary);}
+    .stat.accent-stat{border-color:var(--border-bright);background:#161c26;}
+    .stat.accent-stat .stat-num{color:var(--accent-bright);}
+
+    .add-form{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:1.25rem 1.5rem;margin-bottom:1.5rem;}
+    .form-title{font-size:13px;font-weight:500;color:var(--text-secondary);margin-bottom:14px;text-transform:uppercase;letter-spacing:0.06em;}
+    .form-row{display:flex;gap:10px;flex-wrap:wrap;}
+    .form-group{display:flex;flex-direction:column;gap:6px;flex:1;min-width:140px;}
+    .form-group label{font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.07em;}
+    .form-group input,.form-group select{
+      font-size:14px;padding:9px 12px;border:1px solid var(--border-bright);border-radius:8px;
+      background:var(--bg-raised);color:var(--text-primary);outline:none;font-family:'DM Sans',sans-serif;
+      transition:border-color 0.15s,box-shadow 0.15s;
+    }
+    .form-group input::placeholder{color:var(--text-muted);}
+    .form-group input:focus,.form-group select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow);}
+    .form-group select option{background:var(--bg-raised);color:var(--text-primary);}
+
+    .btn-add{
+      padding:10px 22px;background:var(--accent);color:#fff;border:none;border-radius:8px;
+      font-size:14px;font-weight:500;cursor:pointer;align-self:flex-end;white-space:nowrap;
+      font-family:'DM Sans',sans-serif;transition:background 0.15s,transform 0.1s;
+    }
+    .btn-add:hover{background:var(--accent-bright);}
+    .btn-add:active{transform:scale(0.97);}
+
+    .cat-mgmt{background:var(--bg-raised);border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin-bottom:1rem;display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+    .cat-chip{display:flex;align-items:center;gap:5px;padding:4px 10px;background:var(--bg-card);border:1px solid var(--border-bright);border-radius:20px;font-size:12px;color:var(--text-secondary);}
+    .cat-chip .rm{cursor:pointer;color:var(--text-muted);font-size:14px;line-height:1;transition:color 0.1s;}
+    .cat-chip .rm:hover{color:#ef4444;}
+    .cat-input{font-size:13px;padding:5px 12px;border:1px solid var(--border-bright);border-radius:20px;background:var(--bg-card);color:var(--text-primary);outline:none;width:130px;font-family:'DM Sans',sans-serif;}
+    .cat-input:focus{border-color:var(--accent);}
+    .btn-cat{
+      padding:5px 14px;font-size:12px;border:1px solid var(--accent-dim);
+      color:#ffffff !important;-webkit-text-fill-color:#ffffff;
+      background:var(--accent-dim);border-radius:20px;cursor:pointer;
+      font-family:'DM Sans',sans-serif;font-weight:600;transition:all 0.12s;
+    }
+    .btn-cat:hover{background:var(--accent);border-color:var(--accent);}
+
+    .filters{display:flex;gap:7px;margin-bottom:1rem;flex-wrap:wrap;align-items:center;}
+    .search-box{flex:1;min-width:160px;padding:7px 14px;font-size:13px;border:1px solid var(--border-bright);border-radius:20px;background:var(--bg-raised);color:var(--text-primary);outline:none;font-family:'DM Sans',sans-serif;}
+    .search-box::placeholder{color:var(--text-muted);}
+    .search-box:focus{border-color:var(--accent);}
+    .filter-pill{padding:5px 13px;font-size:12px;border:1px solid var(--border-bright);border-radius:20px;background:transparent;cursor:pointer;color:var(--text-secondary);transition:all 0.12s;font-family:'DM Sans',sans-serif;}
+    .filter-pill:hover{border-color:var(--accent);color:var(--accent-bright);}
+    .filter-pill.active{background:var(--accent-subtle);border-color:var(--accent);color:var(--accent-bright);}
+
+    .section-label{font-size:11px;font-weight:500;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:12px;}
+    .items-grid{display:flex;flex-direction:column;gap:8px;}
+    .item-card{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:1rem 1.25rem;display:flex;align-items:flex-start;gap:14px;transition:border-color 0.15s,background 0.15s;}
+    .item-card:hover{border-color:var(--border-bright);background:var(--bg-raised);}
+
+    .type-badge{padding:3px 10px;border-radius:20px;font-size:11px;font-weight:500;white-space:nowrap;flex-shrink:0;margin-top:2px;}
+    .type-article{background:var(--accent-subtle);color:var(--accent-bright);border:1px solid rgba(59,130,246,0.2);}
+    .type-video{background:var(--coral-bg);color:var(--coral);border:1px solid rgba(249,115,22,0.2);}
+
+    .item-main{flex:1;min-width:0;}
+    .item-title{font-size:14px;font-weight:500;color:var(--text-primary);margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .item-title a{color:inherit;text-decoration:none;transition:color 0.12s;}
+    .item-title a:hover{color:var(--accent-bright);}
+    .item-meta{font-size:12px;color:var(--text-muted);display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+    .cat-tag{padding:2px 9px;border-radius:12px;background:var(--bg-raised);border:1px solid var(--border-bright);font-size:11px;color:var(--text-secondary);}
+    .social-tag{padding:2px 9px;border-radius:12px;background:rgba(96,165,250,0.08);border:1px solid rgba(96,165,250,0.2);font-size:11px;color:var(--accent-bright);}
+
+    .item-actions{display:flex;gap:6px;align-items:center;flex-shrink:0;}
+    .btn-sm{padding:5px 13px;font-size:12px;border-radius:8px;border:1px solid var(--border-bright);background:transparent;cursor:pointer;color:var(--text-secondary);transition:all 0.12s;font-family:'DM Sans',sans-serif;white-space:nowrap;}
+    .btn-sm:hover{background:var(--bg-raised);color:var(--text-primary);}
+    .btn-sm.mark{border-color:var(--accent-dim);color:var(--accent-bright);background:var(--accent-subtle);}
+    .btn-sm.mark:hover{background:var(--accent-glow);border-color:var(--accent);}
+    .btn-del{padding:5px 9px;font-size:12px;border:1px solid var(--border);border-radius:8px;background:transparent;cursor:pointer;color:var(--text-muted);transition:all 0.12s;}
+    .btn-del:hover{border-color:#ef4444;color:#ef4444;background:rgba(239,68,68,0.08);}
+
+    .stars{display:flex;gap:3px;}
+    .star{font-size:16px;cursor:pointer;color:var(--text-muted);transition:color 0.1s;line-height:1;}
+    .star.filled{color:var(--gold);}
+    .star:hover{color:var(--gold);}
+    .reviewed-meta{display:flex;align-items:center;gap:10px;margin-top:7px;}
+    .rating-note{font-size:12px;color:var(--text-muted);font-style:italic;}
+    .empty-state{text-align:center;padding:3rem 1rem;color:var(--text-muted);font-size:14px;}
+    .empty-icon{font-size:32px;margin-bottom:10px;opacity:0.4;}
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="logo">content<span class="dot">.</span><span class="vault">vault</span></div>
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('queue')">Queue</button>
+      <button class="tab" onclick="switchTab('reviewed')">Reviewed</button>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat accent-stat"><div class="stat-label">Queued</div><div class="stat-num" id="s-queue">0</div></div>
+    <div class="stat accent-stat"><div class="stat-label">Reviewed</div><div class="stat-num" id="s-reviewed">0</div></div>
+    <div class="stat"><div class="stat-label">Articles</div><div class="stat-num" id="s-articles">0</div></div>
+    <div class="stat"><div class="stat-label">Videos</div><div class="stat-num" id="s-videos">0</div></div>
+  </div>
+
+  <div class="add-form">
+    <div class="form-title">Save to queue</div>
+    <div class="form-row">
+      <div class="form-group" style="flex:2;min-width:180px;"><label>Title</label><input type="text" id="inp-title" placeholder="Article or video title..." /></div>
+      <div class="form-group" style="flex:2;min-width:180px;"><label>URL</label><input type="text" id="inp-url" placeholder="https://..." /></div>
+      <div class="form-group"><label>Type</label><select id="inp-type"><option value="Article">Article</option><option value="Video">Video</option></select></div>
+      <div class="form-group"><label>Category</label><select id="inp-cat"></select></div>
+      <div class="form-group">
+        <label>Social Media Type</label>
+        <select id="inp-social">
+          <option value="">— None —</option>
+          <option value="YouTube">YouTube</option>
+          <option value="Facebook">Facebook</option>
+          <option value="Instagram">Instagram</option>
+          <option value="LinkedIn">LinkedIn</option>
+          <option value="TikTok">TikTok</option>
+          <option value="X">X</option>
+          <option value="Pinterest">Pinterest</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+      <button class="btn-add" onclick="addItem()">+ Save</button>
+    </div>
+  </div>
+
+  <div id="queue-panel">
+    <div class="section-label">Reading / Watch Queue</div>
+    <div class="cat-mgmt">
+      <span style="font-size:12px;color:var(--text-muted);margin-right:4px;">Categories:</span>
+      <div id="cat-chips" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+      <input class="cat-input" id="cat-new" placeholder="New category..." />
+      <button class="btn-cat" onclick="addCategory()">+ Add</button>
+    </div>
+    <div class="filters" id="queue-filters"></div>
+    <div class="items-grid" id="queue-list"></div>
+  </div>
+
+  <div id="reviewed-panel" style="display:none;">
+    <div class="section-label">Reviewed — Rate & Revisit</div>
+    <div class="filters" id="reviewed-filters"></div>
+    <div class="items-grid" id="reviewed-list"></div>
+  </div>
+</div>
+
+<script>
+  const STORAGE_KEY = 'contentvault-data';
+  let state = {
+    items: [],
+    categories: ['Technology','Business','Design','Health','Other'],
+    currentTab: 'queue',
+    queueFilter: 'All',
+    reviewedFilter: 'All'
+  };
+
+  function loadState() {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const s = JSON.parse(saved);
+        state.items = s.items || [];
+        state.categories = s.categories || state.categories;
+      }
+    } catch(e) {}
+    render();
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ items: state.items, categories: state.categories }));
+    } catch(e) {}
+  }
+
+  function genId() { return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+
+  function addItem() {
+    const title = document.getElementById('inp-title').value.trim();
+    const url = document.getElementById('inp-url').value.trim();
+    const type = document.getElementById('inp-type').value;
+    const cat = document.getElementById('inp-cat').value;
+    const social = document.getElementById('inp-social').value;
+    if (!title) { document.getElementById('inp-title').focus(); return; }
+    state.items.unshift({ id: genId(), title, url, type, cat, social, status: 'queue', rating: 0, added: Date.now() });
+    document.getElementById('inp-title').value = '';
+    document.getElementById('inp-url').value = '';
+    document.getElementById('inp-social').value = '';
+    saveState(); render();
+  }
+
+  function addCategory() {
+    const inp = document.getElementById('cat-new');
+    const val = inp.value.trim();
+    if (!val || state.categories.includes(val)) return;
+    state.categories.push(val);
+    inp.value = '';
+    saveState(); render();
+  }
+
+  function removeCategory(cat) { state.categories = state.categories.filter(c => c !== cat); saveState(); render(); }
+  function markReviewed(id) { const item = state.items.find(i => i.id === id); if (item) { item.status = 'reviewed'; saveState(); render(); } }
+  function setRating(id, r) { const item = state.items.find(i => i.id === id); if (item) { item.rating = r; saveState(); render(); } }
+  function deleteItem(id) { state.items = state.items.filter(i => i.id !== id); saveState(); render(); }
+
+  function switchTab(tab) {
+    state.currentTab = tab;
+    document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.textContent.toLowerCase() === tab));
+    document.getElementById('queue-panel').style.display = tab === 'queue' ? '' : 'none';
+    document.getElementById('reviewed-panel').style.display = tab === 'reviewed' ? '' : 'none';
+  }
+
+  function renderFilters(containerId, items, activeFilter, onChange) {
+    const cats = ['All', ...new Set(items.map(i => i.cat).filter(Boolean))];
+    const el = document.getElementById(containerId);
+    el.innerHTML = '';
+    const search = document.createElement('input');
+    search.className = 'search-box'; search.placeholder = 'Search...'; search.id = containerId + '-search';
+    el.appendChild(search);
+    search.addEventListener('input', render);
+    cats.forEach(c => {
+      const b = document.createElement('button');
+      b.className = 'filter-pill' + (activeFilter === c ? ' active' : '');
+      b.textContent = c; b.onclick = () => { onChange(c); render(); };
+      el.appendChild(b);
+    });
+    const types = [];
+    if (items.some(i => i.type === 'Article')) types.push('Article');
+    if (items.some(i => i.type === 'Video')) types.push('Video');
+    if (types.length > 1) types.forEach(t => {
+      const b = document.createElement('button');
+      const key = 'type:' + t;
+      b.className = 'filter-pill' + (activeFilter === key ? ' active' : '');
+      b.textContent = t; b.onclick = () => { onChange(key); render(); };
+      el.appendChild(b);
+    });
+    const socials = [...new Set(items.map(i => i.social).filter(Boolean))];
+    socials.forEach(s => {
+      const b = document.createElement('button');
+      const key = 'social:' + s;
+      b.className = 'filter-pill' + (activeFilter === key ? ' active' : '');
+      b.textContent = s; b.onclick = () => { onChange(key); render(); };
+      el.appendChild(b);
+    });
+    if (containerId === 'reviewed-filters') {
+      [1,2,3,4,5].forEach(r => {
+        const b = document.createElement('button');
+        const key = 'rating:' + r;
+        b.className = 'filter-pill' + (activeFilter === key ? ' active' : '');
+        b.textContent = '★'.repeat(r); b.onclick = () => { onChange(key); render(); };
+        el.appendChild(b);
+      });
+    }
+  }
+
+  function filterItems(items, activeFilter, searchId) {
+    const q = (document.getElementById(searchId)?.value || '').toLowerCase();
+    return items.filter(i => {
+      const ms = !q || i.title.toLowerCase().includes(q) || (i.cat||'').toLowerCase().includes(q) || (i.social||'').toLowerCase().includes(q);
+      let mf = true;
+      if (activeFilter !== 'All') {
+        if (activeFilter.startsWith('type:')) mf = i.type === activeFilter.slice(5);
+        else if (activeFilter.startsWith('rating:')) mf = i.rating === +activeFilter.slice(7);
+        else if (activeFilter.startsWith('social:')) mf = i.social === activeFilter.slice(7);
+        else mf = i.cat === activeFilter;
+      }
+      return ms && mf;
+    });
+  }
+
+  function renderCatChips() {
+    const el = document.getElementById('cat-chips'); el.innerHTML = '';
+    state.categories.forEach(c => {
+      const chip = document.createElement('div'); chip.className = 'cat-chip';
+      chip.innerHTML = c + '<span class="rm" onclick="removeCategory(\'' + c + '\')">×</span>';
+      el.appendChild(chip);
+    });
+  }
+
+  function renderCatSelect() {
+    const sel = document.getElementById('inp-cat'); if (!sel) return;
+    const cur = sel.value;
+    sel.innerHTML = state.categories.map(c => '<option value="' + c + '"' + (c === cur ? ' selected' : '') + '>' + c + '</option>').join('');
+  }
+
+  function starHtml(id, rating) {
+    return [1,2,3,4,5].map(r =>
+      '<span class="star' + (r <= rating ? ' filled' : '') + '" onclick="setRating(\'' + id + '\',' + r + ')" onmouseover="hoverStars(this,' + r + ')" onmouseout="resetStars(this,\'' + id + '\',' + rating + ')">&#9733;</span>'
+    ).join('');
+  }
+
+  function hoverStars(el, r) { el.parentElement.querySelectorAll('.star').forEach((s,i) => s.classList.toggle('filled', i < r)); }
+  function resetStars(el, id, rating) { el.parentElement.querySelectorAll('.star').forEach((s,i) => s.classList.toggle('filled', i < rating)); }
+
+  function renderItems(listId, items) {
+    const el = document.getElementById(listId); el.innerHTML = '';
+    if (!items.length) { el.innerHTML = '<div class="empty-state"><div class="empty-icon">◈</div>Nothing here yet.</div>'; return; }
+    items.forEach(item => {
+      const card = document.createElement('div'); card.className = 'item-card';
+      const titleHtml = item.url ? '<a href="' + item.url + '" target="_blank">' + item.title + '</a>' : item.title;
+      const isReviewed = item.status === 'reviewed';
+      card.innerHTML =
+        '<span class="type-badge type-' + item.type.toLowerCase() + '">' + item.type + '</span>' +
+        '<div class="item-main">' +
+          '<div class="item-title">' + titleHtml + '</div>' +
+          '<div class="item-meta">' +
+            '<span class="cat-tag">' + (item.cat||'') + '</span>' +
+            (item.social ? '<span class="social-tag">' + item.social + '</span>' : '') +
+            (!isReviewed ? '<span>' + new Date(item.added).toLocaleDateString() + '</span>' : '') +
+          '</div>' +
+          (isReviewed ? '<div class="reviewed-meta"><div class="stars">' + starHtml(item.id, item.rating) + '</div>' +
+            (item.rating ? '<span class="rating-note">' + ['','Worth a revisit','Good stuff','Really good','Excellent','Must revisit'][item.rating] + '</span>' : '<span class="rating-note">Tap to rate</span>') +
+            '</div>' : '') +
+        '</div>' +
+        '<div class="item-actions">' +
+          (!isReviewed ? '<button class="btn-sm mark" onclick="markReviewed(\'' + item.id + '\')">Mark reviewed</button>' : '') +
+          '<button class="btn-del" onclick="deleteItem(\'' + item.id + '\')">✕</button>' +
+        '</div>';
+      el.appendChild(card);
+    });
+  }
+
+  function render() {
+    const qi = state.items.filter(i => i.status === 'queue');
+    const ri = state.items.filter(i => i.status === 'reviewed');
+    document.getElementById('s-queue').textContent = qi.length;
+    document.getElementById('s-reviewed').textContent = ri.length;
+    document.getElementById('s-articles').textContent = state.items.filter(i => i.type === 'Article').length;
+    document.getElementById('s-videos').textContent = state.items.filter(i => i.type === 'Video').length;
+    renderCatChips(); renderCatSelect();
+    renderFilters('queue-filters', qi, state.queueFilter, v => state.queueFilter = v);
+    renderFilters('reviewed-filters', ri, state.reviewedFilter, v => state.reviewedFilter = v);
+    renderItems('queue-list', filterItems(qi, state.queueFilter, 'queue-filters-search'));
+    renderItems('reviewed-list', filterItems(ri, state.reviewedFilter, 'reviewed-filters-search'));
+  }
+
+  // Allow Enter key to add item or category
+  document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('inp-title').addEventListener('keydown', e => { if (e.key === 'Enter') addItem(); });
+    document.getElementById('cat-new').addEventListener('keydown', e => { if (e.key === 'Enter') addCategory(); });
+    loadState();
+  });
+</script>
+</body>
+</html>
